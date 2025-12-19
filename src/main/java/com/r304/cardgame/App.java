@@ -1,37 +1,28 @@
 package com.r304.cardgame;
 
+import com.r304.cardgame.builder.Game;
+import com.r304.cardgame.builder.SmallHighCardGameBuilder;
 import com.r304.cardgame.controller.GameController;
-import com.r304.cardgame.model.Deck;
-import com.r304.cardgame.strategy.HighCardGameEvaluator;
 import com.r304.cardgame.view.CommandLineView;
 import com.r304.cardgame.view.GameSwing;
-import com.r304.cardgame.view.GameViewables;
 
+/**
+ * Point d'entrée de l'application.
+ * Utilise les patterns Factory et Builder pour créer une configuration de jeu.
+ */
 public class App {
     public static void main(String[] args) {
-        Deck deck = new Deck();
-        HighCardGameEvaluator evaluator = new HighCardGameEvaluator();
+        GameSwing gs = new GameSwing();
+        gs.createAndShowGUI();
 
-        // Pattern Composite : créer un conteneur de vues
-        GameViewables views = new GameViewables();
+        Game game = new SmallHighCardGameBuilder().getGame();
 
-        // Créer le contrôleur avec le composite
-        GameController controller = new GameController(views, deck, evaluator);
+        GameController gc = new GameController(game, gs);
 
-        // Pattern Observateur : ajouter la première vue (console)
+        gc.runOneStep();
+
         CommandLineView cli = new CommandLineView();
-        views.addView(cli);
-
-        // Pattern Observateur : ajouter la deuxième vue (Swing)
-        GameSwing swing = new GameSwing();
-        views.addView(swing);
-
-        // Démarrer la boucle d'entrée console dans un thread séparé
-        // La console appellera runOneStep() dans startInputLoop()
+        gc.addView(cli);
         new Thread(() -> cli.startInputLoop()).start();
-
-        // Afficher l'interface Swing dans l'EDT (Event Dispatch Thread)
-        // GameSwing appellera runOneStep() dans createAndShowGUI()
-        javax.swing.SwingUtilities.invokeLater(() -> swing.createAndShowGUI());
     }
 }

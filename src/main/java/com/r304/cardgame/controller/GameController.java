@@ -2,6 +2,7 @@ package com.r304.cardgame.controller;
 
 import java.util.ArrayList;
 
+import com.r304.cardgame.builder.Game;
 import com.r304.cardgame.model.*;
 import com.r304.cardgame.view.GameViewable;
 import com.r304.cardgame.view.GameViewables;
@@ -14,50 +15,37 @@ public class GameController {
     }
 
     private Deck deck;
-    private GameViewable view;
+    private GameViewables gameViewables;
     private GameState state;
     private final ArrayList<Player> players;
     private final GameEvaluator evaluator;
     private static final int MAX_PLAYERS = 5;
 
-    public GameController(GameViewable view, Deck deck, GameEvaluator evaluator) {
-        this.view = view;
-        this.deck = deck;
-        this.evaluator = evaluator;
-        this.players = new ArrayList<>();
+    public GameController(Game game, GameViewable _gameViewable) {
+        this.deck = game.getDeck();
+        this.gameViewables = new GameViewables();
         this.state = GameState.AddingPlayers;
-        this.view.setController(this);
+        this.players = new ArrayList<>();
+        this.evaluator = game.getGe();
+        this.addView(_gameViewable);
     }
 
-    /**
-     * Pattern Observateur : permet d'ajouter dynamiquement une nouvelle vue.
-     * Cette méthode ne fonctionne que si la vue actuelle est un GameViewables
-     * (composite).
-     */
     public void addView(GameViewable newView) {
-        if (view instanceof GameViewables) {
-            GameViewables composite = (GameViewables) view;
-            composite.addView(newView);
-            newView.setController(this);
-            // Mettre à jour la nouvelle vue avec l'état actuel
-            runOneStep();
-        }
+        gameViewables.addGameViewable(newView);
+        newView.setController(this);
+        runOneStep();
     }
 
-    /**
-     * Remplace la boucle infinie run() par une exécution d'une seule étape.
-     * Cette méthode met à jour toutes les vues en fonction de l'état actuel du jeu.
-     */
     public void runOneStep() {
         switch (state) {
             case AddingPlayers:
-                view.promptForPlayerName();
+                gameViewables.promptForPlayerName();
                 break;
             case CardsDealt:
-                view.promptForFlip();
+                gameViewables.promptForFlip();
                 break;
             case WinnerRevealed:
-                view.promptForNewGame();
+                gameViewables.promptForNewGame();
                 break;
         }
     }
@@ -68,8 +56,7 @@ public class GameController {
         if (players.size() >= MAX_PLAYERS)
             return;
         players.add(new Player(name));
-        view.showPlayerName(players.size() - 1, name);
-        // Pas besoin de runOneStep() ici car l'état ne change pas
+        gameViewables.showPlayerName(players.size() - 1, name); // ← CORRECTION
     }
 
     public void startGame() {
@@ -84,10 +71,10 @@ public class GameController {
             PlayingCard card = deck.deal();
             if (card != null)
                 p.addCard(card);
-            view.showFaceDownCardForPlayer(players.indexOf(p), p.getName());
+            gameViewables.showFaceDownCardForPlayer(players.indexOf(p), p.getName()); // ← CORRECTION
         }
         state = GameState.CardsDealt;
-        runOneStep(); // Mettre à jour les vues avec le nouvel état
+        runOneStep();
     }
 
     public void handleInput(String input) {
@@ -106,12 +93,10 @@ public class GameController {
                 break;
 
             case CardsDealt:
-                // expecting flip command (e.g., "flip" or Enter)
                 flipCards();
                 break;
 
             case WinnerRevealed:
-                // rebuild and redeal immediately
                 rebuildDeck();
                 break;
         }
@@ -126,7 +111,8 @@ public class GameController {
                 continue;
             PlayingCard card = p.getHand().getCards().get(0);
             card.flip();
-            view.showCardForPlayer(players.indexOf(p), p.getName(), card.getRank().name(), card.getSuit().name());
+            gameViewables.showCardForPlayer(players.indexOf(p), p.getName(),
+                    card.getRank().name(), card.getSuit().name()); // ← CORRECTION
         }
 
         // déléguer l'évaluation à la stratégie
@@ -140,9 +126,9 @@ public class GameController {
                     .append(winningCard.getRank().name())
                     .append(" of ")
                     .append(winningCard.getSuit().name());
-            view.showWinner(sb.toString());
+            gameViewables.showWinner(sb.toString()); // ← CORRECTION
         } else {
-            view.showWinner("No winner (no cards)");
+            gameViewables.showWinner("No winner (no cards)"); // ← CORRECTION
         }
 
         state = GameState.WinnerRevealed;
@@ -170,11 +156,10 @@ public class GameController {
             PlayingCard card = deck.deal();
             if (card != null)
                 p.addCard(card);
-            view.showFaceDownCardForPlayer(players.indexOf(p), p.getName());
+            gameViewables.showFaceDownCardForPlayer(players.indexOf(p), p.getName()); // ← CORRECTION
         }
 
         state = GameState.CardsDealt;
         runOneStep();
     }
-
 }

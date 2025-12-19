@@ -22,14 +22,11 @@ public class GameViewables implements GameViewable {
     /**
      * Ajoute une nouvelle vue à la liste des vues observatrices.
      * Pattern Observateur : permet d'ajouter dynamiquement des vues.
+     * Cette méthode est appelée par le GameController.
      */
-    public void addView(GameViewable view) {
-        if (view != null && !views.contains(view)) {
-            views.add(view);
-            // Informer la nouvelle vue du contrôleur existant
-            if (controller != null) {
-                view.setController(controller);
-            }
+    public void addGameViewable(GameViewable gv) {
+        if (gv != null && !views.contains(gv)) {
+            views.add(gv);
         }
     }
 

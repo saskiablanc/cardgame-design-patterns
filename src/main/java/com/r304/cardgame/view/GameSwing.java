@@ -19,7 +19,7 @@ public class GameSwing implements GameViewable {
     JButton btnDealCards;
     JButton btnFindWinner;
     JButton btnNewRound;
-    JButton btnAddNewWindow;
+    JButton btnAddGameView;
     JTextArea textArea;
     char nextPlayerName = 'A';
 
@@ -35,7 +35,7 @@ public class GameSwing implements GameViewable {
         addDealCardsButton(contentPane);
         addFindWinnerButton(contentPane);
         addNewRoundButton(contentPane);
-        addNewWindowButton(contentPane);
+        addAddGameViewButton(contentPane);
 
         addControllerCommandTracker(contentPane);
         frame.setVisible(true);
@@ -57,6 +57,7 @@ public class GameSwing implements GameViewable {
             public void actionPerformed(ActionEvent e) {
                 textArea.append("Current players:\n");
                 controller.addPlayer("Player " + nextPlayerName++);
+                controller.runOneStep();
             }
         });
     }
@@ -97,20 +98,16 @@ public class GameSwing implements GameViewable {
         });
     }
 
-    // Pattern Observateur: when clicked, create a new GameSwing window
-    // and register it as an observer of the game
-    private void addNewWindowButton(Container contentPane) {
-        btnAddNewWindow = new JButton("Add New Window");
-        addCenteredComponent(btnAddNewWindow, contentPane);
-        btnAddNewWindow.addActionListener(new ActionListener() {
+    private void addAddGameViewButton(Container contentPane) {
+        btnAddGameView = new JButton("Add View");
+        addCenteredComponent(btnAddGameView, contentPane);
+        btnAddGameView.addActionListener(new ActionListener() {
+            @Override
             public void actionPerformed(ActionEvent e) {
-                textArea.append("Creating new window...\n");
-                // Créer une nouvelle fenêtre Swing
-                GameSwing newWindow = new GameSwing();
-                // L'ajouter comme observateur via le contrôleur
-                controller.addView(newWindow);
-                // Afficher la nouvelle fenêtre
-                newWindow.createAndShowGUI();
+                textArea.append("Creating new view...\n"); // Message plus logique
+                GameSwing newView = new GameSwing();
+                newView.createAndShowGUI(); // D'ABORD créer l'interface
+                controller.addView(newView); // PUIS l'enregistrer
             }
         });
     }
@@ -183,8 +180,8 @@ public class GameSwing implements GameViewable {
         // it's ok to add names
         btnAddPlayer.setEnabled(true);
 
-        // it's ok to start, once a player has been added
-        btnDealCards.setEnabled(nextPlayerName > 'A');
+        // it's ok to start, once 2 players have been added
+        btnDealCards.setEnabled(nextPlayerName > 'B');
 
         // but not to ask to find a winner
         btnFindWinner.setEnabled(false);
@@ -193,7 +190,7 @@ public class GameSwing implements GameViewable {
         btnNewRound.setEnabled(false);
 
         // always allow adding new windows
-        btnAddNewWindow.setEnabled(true);
+        btnAddGameView.setEnabled(true);
     }
 
     @Override
@@ -214,7 +211,7 @@ public class GameSwing implements GameViewable {
         // not ready for new round
         btnNewRound.setEnabled(false);
         // always allow adding new windows
-        btnAddNewWindow.setEnabled(true);
+        btnAddGameView.setEnabled(true);
     }
 
     @Override
@@ -235,7 +232,7 @@ public class GameSwing implements GameViewable {
         // NOW you can start a new round!
         btnNewRound.setEnabled(true);
         // always allow adding new windows
-        btnAddNewWindow.setEnabled(true);
+        btnAddGameView.setEnabled(true);
     }
 
     @Override
