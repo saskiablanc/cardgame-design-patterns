@@ -3,10 +3,12 @@ package com.r304.cardgame.controller;
 import java.util.ArrayList;
 
 import com.r304.cardgame.builder.Game;
-import com.r304.cardgame.model.*;
+import com.r304.cardgame.model.Deck;
+import com.r304.cardgame.model.Player;
+import com.r304.cardgame.model.PlayingCard;
+import com.r304.cardgame.strategy.GameEvaluator;
 import com.r304.cardgame.view.GameViewable;
 import com.r304.cardgame.view.GameViewables;
-import com.r304.cardgame.strategy.GameEvaluator;
 
 public class GameController {
 

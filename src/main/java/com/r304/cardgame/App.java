@@ -6,12 +6,10 @@ import com.r304.cardgame.controller.GameController;
 import com.r304.cardgame.view.CommandLineView;
 import com.r304.cardgame.view.GameSwing;
 
-/**
- * Point d'entrée de l'application.
- * Utilise les patterns Factory et Builder pour créer une configuration de jeu.
- */
 public class App {
+    
     public static void main(String[] args) {
+        
         GameSwing gs = new GameSwing();
         gs.createAndShowGUI();
 
@@ -24,5 +22,13 @@ public class App {
         CommandLineView cli = new CommandLineView();
         gc.addView(cli);
         new Thread(() -> cli.startInputLoop()).start();
+        
+        // Pour démontrer l'adapter :
+        /*
+        GameViewable swing2 = new GameSwing();
+        JeuVisible vueAdaptee = new GameSwingAdapter(swing2);
+        vueAdaptee.setController(gc);
+        vueAdaptee.demandeNomJoueur();  // Appelle target.promptForPlayerName()
+        */
     }
 }
