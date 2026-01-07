@@ -13,7 +13,6 @@ import com.r304.cardgame.controller.GameController;
  */
 public class GameViewables implements GameViewable {
     private final List<GameViewable> views;
-    private GameController controller;
 
     public GameViewables() {
         this.views = new ArrayList<>();
@@ -49,8 +48,6 @@ public class GameViewables implements GameViewable {
 
     @Override
     public void setController(GameController controller) {
-        this.controller = controller;
-        // Propager à toutes les vues existantes
         for (GameViewable view : views) {
             view.setController(controller);
         }

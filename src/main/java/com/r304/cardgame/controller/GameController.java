@@ -58,7 +58,7 @@ public class GameController {
         if (players.size() >= MAX_PLAYERS)
             return;
         players.add(new Player(name));
-        gameViewables.showPlayerName(players.size() - 1, name); // ← CORRECTION
+        gameViewables.showPlayerName(players.size() - 1, name);
     }
 
     public void startGame() {
@@ -114,7 +114,7 @@ public class GameController {
             PlayingCard card = p.getHand().getCards().get(0);
             card.flip();
             gameViewables.showCardForPlayer(players.indexOf(p), p.getName(),
-                    card.getRank().name(), card.getSuit().name()); // ← CORRECTION
+                    card.getRank().name(), card.getSuit().name());
         }
 
         // déléguer l'évaluation à la stratégie
@@ -128,9 +128,9 @@ public class GameController {
                     .append(winningCard.getRank().name())
                     .append(" of ")
                     .append(winningCard.getSuit().name());
-            gameViewables.showWinner(sb.toString()); // ← CORRECTION
+            gameViewables.showWinner(sb.toString());
         } else {
-            gameViewables.showWinner("No winner (no cards)"); // ← CORRECTION
+            gameViewables.showWinner("No winner (no cards)");
         }
 
         state = GameState.WinnerRevealed;
@@ -158,7 +158,7 @@ public class GameController {
             PlayingCard card = deck.deal();
             if (card != null)
                 p.addCard(card);
-            gameViewables.showFaceDownCardForPlayer(players.indexOf(p), p.getName()); // ← CORRECTION
+            gameViewables.showFaceDownCardForPlayer(players.indexOf(p), p.getName());
         }
 
         state = GameState.CardsDealt;
